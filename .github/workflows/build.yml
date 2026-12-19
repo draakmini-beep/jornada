@@ -7,14 +7,29 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 120
     steps:
       - name: Baixar o codigo
         uses: actions/checkout@v4
 
-      - name: Gerar o APK com buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
+      - name: Java 17
+        uses: actions/setup-java@v4
         with:
-          workdir: .
+          distribution: temurin
+          java-version: '17'
+
+      - name: Dependencias do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev build-essential ccache
+
+      - name: Ferramentas Python
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install "buildozer==1.5.0" "cython==0.29.36"
+
+      - name: Gerar o APK
+        run: buildozer -v android debug
 
       - name: Guardar o APK
         uses: actions/upload-artifact@v4
