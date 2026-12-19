@@ -1,0 +1,23 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Baixar o codigo
+        uses: actions/checkout@v4
+
+      - name: Gerar o APK com buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
+        with:
+          workdir: .
+
+      - name: Guardar o APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: A_Jornada_apk
+          path: bin/*.apk
